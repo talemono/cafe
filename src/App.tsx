@@ -26,6 +26,13 @@ const saveViewMode = (mode: ViewMode) => {
   }
 };
 
+const normalizeSearchText = (value: string, locale: string) => (
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase(locale)
+);
+
 function App() {
   const { t, i18n } = useTranslation();
   const [activeRecipe, setActiveRecipe] = useState<RecipeId | null>(null);
@@ -61,7 +68,7 @@ function App() {
   }, [i18n]);
 
   const filteredRecipes = useMemo(() => {
-    const normalizedSearchQuery = searchQuery.trim().toLocaleLowerCase(i18n.language);
+    const normalizedSearchQuery = normalizeSearchText(searchQuery.trim(), i18n.language);
 
     return recipes.filter((recipe) => {
       if (
@@ -82,10 +89,13 @@ function App() {
       }
 
       if (normalizedSearchQuery) {
-        const searchableText = [
-          getRecipeText(recipe.id, 'title'),
-          getRecipeText(recipe.id, 'ingredients'),
-        ].join(' ').toLocaleLowerCase(i18n.language);
+        const searchableText = normalizeSearchText(
+          [
+            getRecipeText(recipe.id, 'title'),
+            getRecipeText(recipe.id, 'ingredients'),
+          ].join(' '),
+          i18n.language,
+        );
 
         if (!searchableText.includes(normalizedSearchQuery)) {
           return false;
@@ -99,9 +109,9 @@ function App() {
   return (
     <div className="min-h-screen bg-[#f4f0e8] p-6">
       <div className="max-w-7xl mx-auto">
-        <header className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold text-center text-[#5a3e36]">
-            ☕ {t('title')}
+        <header className="flex flex-wrap justify-between items-center gap-3 mb-8">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#5a3e36]">
+            <span aria-hidden="true">☕</span> {t('title')}
           </h1>
           <div className="flex items-center space-x-4">
             <button
@@ -151,7 +161,7 @@ function App() {
               ))}
             </div>
           ) : (
-            <p className="py-12 text-center text-[#7b4e3d]">
+            <p role="status" aria-live="polite" className="py-12 text-center text-[#7b4e3d]">
               {t('search.noResults')}
             </p>
           )}

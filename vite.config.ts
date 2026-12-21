@@ -13,8 +13,8 @@ export default defineConfig({
         name: 'Cafe Recipe',
         short_name: 'Cafe',
         description: 'A simple and cozy cafe recipe book',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        theme_color: '#f4f0e8',
+        background_color: '#f4f0e8',
         display: 'standalone',
         icons: [
           {

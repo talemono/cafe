@@ -19,21 +19,21 @@ const nativeNames: Record<string, string> = {
   fr: 'Français'
 };
 
+// Lista de idiomas disponibles
+const languages = [
+  { code: 'en', name: nativeNames.en },
+  { code: 'es', name: nativeNames.es },
+  { code: 'pt', name: nativeNames.pt },
+  { code: 'ko', name: nativeNames.ko },
+  { code: 'fr', name: nativeNames.fr }
+] as const;
+
 const LanguageSelector: React.FC = () => {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const currentLang = (i18n.resolvedLanguage || i18n.language.split('-')[0]).split('-')[0];
-
-  // Lista de idiomas disponibles
-  const languages = [
-    { code: 'en', name: nativeNames.en },
-    { code: 'es', name: nativeNames.es },
-    { code: 'pt', name: nativeNames.pt },
-    { code: 'ko', name: nativeNames.ko },
-    { code: 'fr', name: nativeNames.fr }
-  ];
 
   // Cambiar idioma
   const changeLanguage = (lng: string) => {
@@ -84,7 +84,7 @@ const LanguageSelector: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         aria-label={t('language.languageSelector')}
         aria-expanded={isOpen}
-        aria-haspopup="menu"
+        aria-controls="language-selector-list"
         className="w-[44px] h-[44px] sm:w-auto sm:h-auto sm:px-4 py-2 bg-white text-[#7b4e3d] rounded-full flex items-center justify-center sm:justify-start hover:bg-[#f0e8d9] transition-all duration-300 motion-reduce:transition-none sm:max-w-[120px] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] focus-visible:ring-offset-2"
       >
         <span aria-hidden="true" className="sm:hidden text-xl">🌐</span>
@@ -97,16 +97,15 @@ const LanguageSelector: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div
-          role="menu"
-          className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black/5 z-10"
+        <ul
+          id="language-selector-list"
+          className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black/5 z-10 py-1 list-none"
         >
-          <div className="py-1">
-            {languages.map((language) => (
+          {languages.map((language) => (
+            <li key={language.code}>
               <button
-                key={language.code}
                 type="button"
-                role="menuitem"
+                aria-current={currentLang === language.code ? 'true' : undefined}
                 onClick={() => changeLanguage(language.code)}
                 className={`block px-4 py-2 text-sm w-full text-left hover:bg-[#f4f0e8] focus-visible:outline-none focus-visible:bg-[#f4f0e8] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] ${
                   currentLang === language.code ? 'bg-[#f4f0e8] font-medium' : ''
@@ -119,9 +118,9 @@ const LanguageSelector: React.FC = () => {
                 />
                 {language.name}
               </button>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
