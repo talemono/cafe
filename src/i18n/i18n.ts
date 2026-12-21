@@ -56,6 +56,9 @@ i18n
   // Inicializamos i18next
   .init({
     resources,
+    supportedLngs: ['en', 'es', 'pt', 'ko', 'fr'],
+    nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     fallbackLng: 'es', // Idioma de respaldo
     detection: languageDetectorOptions,
     interpolation: {
