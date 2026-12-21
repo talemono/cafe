@@ -76,7 +76,6 @@ If you'd like to contribute to this project and share your passion for coffee, p
 
 ## Acknowledgements
 
-* Flag icons provided by [flagcdn.com](https://flagcdn.com)
 * Inspired by professional baristas and coffee lovers seeking to create moments of warmth and happiness.
 
 With Cafe, every cup of coffee becomes a special moment. ✨✨
