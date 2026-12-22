@@ -8,13 +8,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       manifest: {
         name: 'Cafe Recipe',
         short_name: 'Cafe',
         description: 'A simple and cozy cafe recipe book',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        theme_color: '#f4f0e8',
+        background_color: '#f4f0e8',
         display: 'standalone',
         icons: [
           {
@@ -40,7 +40,4 @@ export default defineConfig({
       }
     })
   ],
-  optimizeDeps: {
-    exclude: ['lucide-react'],
-  },
 });

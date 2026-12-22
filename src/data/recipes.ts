@@ -9,6 +9,7 @@ export const recipes = [
   { id: 'flat-white', emoji: '☕️🌊', isHot: true },
   { id: 'mocha', emoji: '☕️🍫🥛', isHot: true },
   { id: 'cortado', emoji: '☕️🥛', isHot: true },
+  { id: 'cortado-argentino', emoji: '☕️🥛🇦🇷', isHot: true },
   { id: 'cafe-con-leche', emoji: '☕️🥛🌅', isHot: true },
   { id: 'moka-pot', emoji: '☕️🫖🇮🇹', isHot: true },
   { id: 'french-press', emoji: '☕️🫧🔽', isHot: true },

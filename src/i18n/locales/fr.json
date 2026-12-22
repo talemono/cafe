@@ -21,6 +21,10 @@
       "preparation": "Préparation",
       "proTip": "Conseil Pro"
     },
+    "viewMode": {
+      "list": "Vue liste",
+      "grid": "Vue grille"
+    },
     "language": {
       "en": "Anglais",
       "es": "Espagnol",
@@ -37,4 +41,4 @@
       "contact": "Contact"
     }
   }
-} 
+}
