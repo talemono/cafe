@@ -1,32 +1,61 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { SupportedLanguage } from '../i18n/i18n';
 
-// URLs de imágenes de banderas para cada idioma
-const flags: Record<string, string> = {
-  en: 'https://flagcdn.com/w40/us.png',
-  es: 'https://flagcdn.com/w40/ar.png',
-  pt: 'https://flagcdn.com/w40/br.png',
-  ko: 'https://flagcdn.com/w40/kr.png',
-  fr: 'https://flagcdn.com/w40/fr.png'
+const languages: ReadonlyArray<{ code: SupportedLanguage; name: string }> = [
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
+  { code: 'pt', name: 'Português' },
+  { code: 'ko', name: '한국어' },
+  { code: 'fr', name: 'Français' },
+];
+
+const FlagIcon: React.FC<{ code: string; className?: string }> = ({ code, className }) => {
+  switch (code) {
+    case 'en':
+      return (
+        <svg viewBox="0 0 24 16" aria-hidden="true" className={className}>
+          <rect width="24" height="16" fill="#fff" />
+          <path d="M0 0h24v2H0zm0 4h24v2H0zm0 4h24v2H0zm0 4h24v2H0z" fill="#b22234" />
+          <rect width="10" height="8" fill="#3c3b6e" />
+        </svg>
+      );
+    case 'pt':
+      return (
+        <svg viewBox="0 0 24 16" aria-hidden="true" className={className}>
+          <rect width="24" height="16" fill="#009b3a" />
+          <polygon points="12,2 21,8 12,14 3,8" fill="#ffdf00" />
+          <circle cx="12" cy="8" r="3.2" fill="#002776" />
+        </svg>
+      );
+    case 'ko':
+      return (
+        <svg viewBox="0 0 24 16" aria-hidden="true" className={className}>
+          <rect width="24" height="16" fill="#fff" />
+          <circle cx="12" cy="8" r="4" fill="#cd2e3a" />
+          <path d="M8 8a4 4 0 0 0 8 0 2 2 0 0 1-4 0 2 2 0 0 0-4 0z" fill="#0047a0" />
+        </svg>
+      );
+    case 'fr':
+      return (
+        <svg viewBox="0 0 24 16" aria-hidden="true" className={className}>
+          <rect width="8" height="16" fill="#002395" />
+          <rect x="8" width="8" height="16" fill="#fff" />
+          <rect x="16" width="8" height="16" fill="#ed2939" />
+        </svg>
+      );
+    case 'es':
+    default:
+      return (
+        <svg viewBox="0 0 24 16" aria-hidden="true" className={className}>
+          <rect width="24" height="5.33" fill="#75aadb" />
+          <rect y="5.33" width="24" height="5.34" fill="#fff" />
+          <rect y="10.67" width="24" height="5.33" fill="#75aadb" />
+          <circle cx="12" cy="8" r="1.6" fill="#f6b40e" />
+        </svg>
+      );
+  }
 };
-
-// Nombres nativos de cada idioma
-const nativeNames: Record<string, string> = {
-  en: 'English',
-  es: 'Español',
-  pt: 'Português',
-  ko: '한국어',
-  fr: 'Français'
-};
-
-// Lista de idiomas disponibles
-const languages = [
-  { code: 'en', name: nativeNames.en },
-  { code: 'es', name: nativeNames.es },
-  { code: 'pt', name: nativeNames.pt },
-  { code: 'ko', name: nativeNames.ko },
-  { code: 'fr', name: nativeNames.fr }
-] as const;
 
 const LanguageSelector: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -35,11 +64,9 @@ const LanguageSelector: React.FC = () => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const currentLang = (i18n.resolvedLanguage || i18n.language.split('-')[0]).split('-')[0];
 
-  // Cambiar idioma
-  const changeLanguage = (lng: string) => {
+  const changeLanguage = (lng: SupportedLanguage) => {
     i18n.changeLanguage(lng)
       .then(() => {
-        // Guardar el idioma en localStorage manualmente para asegurar que se guarda
         try {
           localStorage.setItem('cafeAppLanguage', lng);
         } catch {
@@ -47,10 +74,9 @@ const LanguageSelector: React.FC = () => {
         }
         setIsOpen(false);
       })
-      .catch(err => console.error("Error al cambiar idioma:", err));
+      .catch((err) => console.error('Error al cambiar idioma:', err));
   };
 
-  // Cerrar el dropdown cuando se hace clic fuera o se presiona Escape
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -73,25 +99,23 @@ const LanguageSelector: React.FC = () => {
     };
   }, [isOpen]);
 
-  // Obtener el idioma actual o usar español como respaldo
-  const displayLanguage = languages.find(lang => lang.code === currentLang) || languages[1];
+  const displayLanguage = languages.find((lang) => lang.code === currentLang) || languages[1];
 
   return (
     <div ref={dropdownRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen((open) => !open)}
         aria-label={t('language.languageSelector')}
         aria-expanded={isOpen}
         aria-controls="language-selector-list"
-        className="w-[44px] h-[44px] sm:w-auto sm:h-auto sm:px-4 py-2 bg-white text-[#7b4e3d] rounded-full flex items-center justify-center sm:justify-start hover:bg-[#f0e8d9] transition-all duration-300 motion-reduce:transition-none sm:max-w-[120px] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] focus-visible:ring-offset-2"
+        className="w-[44px] h-[44px] sm:w-auto sm:h-auto sm:px-4 py-2 bg-white text-[#7b4e3d] rounded-full flex items-center justify-center sm:justify-start hover:bg-[#f0e8d9] transition-all duration-300 motion-reduce:transition-none sm:max-w-[130px] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] focus-visible:ring-offset-2"
       >
         <span aria-hidden="true" className="sm:hidden text-xl">🌐</span>
-        <img
-          src={flags[currentLang] || flags.es}
-          alt=""
-          className="w-6 h-4 object-cover flex-shrink-0 hidden sm:block"
+        <FlagIcon
+          code={currentLang}
+          className="w-6 h-4 rounded-[2px] ring-1 ring-black/10 flex-shrink-0 hidden sm:block"
         />
         <span className="ml-2 truncate hidden sm:inline">{displayLanguage.name}</span>
       </button>
@@ -107,16 +131,15 @@ const LanguageSelector: React.FC = () => {
                 type="button"
                 aria-current={currentLang === language.code ? 'true' : undefined}
                 onClick={() => changeLanguage(language.code)}
-                className={`block px-4 py-2 text-sm w-full text-left hover:bg-[#f4f0e8] focus-visible:outline-none focus-visible:bg-[#f4f0e8] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] ${
+                className={`flex items-center px-4 py-2 text-sm w-full text-left hover:bg-[#f4f0e8] focus-visible:outline-none focus-visible:bg-[#f4f0e8] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] ${
                   currentLang === language.code ? 'bg-[#f4f0e8] font-medium' : ''
                 }`}
               >
-                <img
-                  src={flags[language.code]}
-                  alt=""
-                  className="w-6 h-4 object-cover inline-block mr-2"
+                <FlagIcon
+                  code={language.code}
+                  className="w-6 h-4 rounded-[2px] ring-1 ring-black/10 inline-block mr-2 flex-shrink-0"
                 />
-                {language.name}
+                <span>{language.name}</span>
               </button>
             </li>
           ))}
@@ -126,4 +149,4 @@ const LanguageSelector: React.FC = () => {
   );
 };
 
-export default LanguageSelector; 
+export default LanguageSelector;

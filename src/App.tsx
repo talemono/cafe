@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import { recipes } from './data/recipes';
 import type { RecipeId } from './data/recipes';
 import type { AlcoholFilter, RecipeTextKey, TemperatureFilter, ViewMode } from './types/recipe';
+import { filterRecipes } from './utils/recipeFilters';
 
 const getSavedViewMode = (): ViewMode => {
   try {
@@ -25,13 +26,6 @@ const saveViewMode = (mode: ViewMode) => {
     // Ignore storage errors in restricted environments
   }
 };
-
-const normalizeSearchText = (value: string, locale: string) => (
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase(locale)
-);
 
 function App() {
   const { t, i18n } = useTranslation();
@@ -57,63 +51,37 @@ function App() {
     setActiveRecipe((currentRecipe) => currentRecipe === recipeId ? null : recipeId);
   }, []);
 
+  const currentLanguage = i18n.resolvedLanguage || i18n.language || 'es';
+
   const getRecipeText = useCallback((recipeId: RecipeId, key: RecipeTextKey) => {
     const translatedText = i18n.t(`${recipeId}.${key}`, {
       ns: 'recipes',
+      lng: currentLanguage,
       returnObjects: false,
       defaultValue: '',
     });
 
     return typeof translatedText === 'string' ? translatedText : '';
-  }, [i18n]);
+  }, [i18n, currentLanguage]);
 
-  const filteredRecipes = useMemo(() => {
-    const normalizedSearchQuery = normalizeSearchText(searchQuery.trim(), i18n.language);
-
-    return recipes.filter((recipe) => {
-      if (
-        temperatureFilter !== 'all' &&
-        ((temperatureFilter === 'hot' && !recipe.isHot) ||
-          (temperatureFilter === 'cold' && recipe.isHot))
-      ) {
-        return false;
-      }
-
-      const hasAlcohol = 'hasAlcohol' in recipe && Boolean(recipe.hasAlcohol);
-      if (
-        alcoholFilter !== 'all' &&
-        ((alcoholFilter === 'with' && !hasAlcohol) ||
-          (alcoholFilter === 'without' && hasAlcohol))
-      ) {
-        return false;
-      }
-
-      if (normalizedSearchQuery) {
-        const searchableText = normalizeSearchText(
-          [
-            getRecipeText(recipe.id, 'title'),
-            getRecipeText(recipe.id, 'ingredients'),
-          ].join(' '),
-          i18n.language,
-        );
-
-        if (!searchableText.includes(normalizedSearchQuery)) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [alcoholFilter, getRecipeText, i18n.language, searchQuery, temperatureFilter]);
+  const filteredRecipes = useMemo(() => (
+    filterRecipes(recipes, {
+      searchQuery,
+      temperatureFilter,
+      alcoholFilter,
+      locale: currentLanguage,
+      getRecipeText,
+    })
+  ), [alcoholFilter, currentLanguage, getRecipeText, searchQuery, temperatureFilter]);
 
   return (
-    <div className="min-h-screen bg-[#f4f0e8] p-6">
+    <div className="min-h-screen bg-[#f4f0e8] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
         <header className="flex flex-wrap justify-between items-center gap-3 mb-8">
           <h1 className="text-2xl sm:text-4xl font-bold text-[#5a3e36]">
             <span aria-hidden="true">☕</span> {t('title')}
           </h1>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={toggleViewMode}
@@ -142,11 +110,11 @@ function App() {
             t={t}
           />
 
-          {filteredRecipes.length > 0 ? (
+          {filteredRecipes.length > 0 && (
             <div className={`transition-all duration-500 motion-reduce:transition-none transform ${
               viewMode === 'list'
                 ? 'grid grid-cols-1 gap-6'
-                : 'grid grid-cols-3 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 w-full auto-rows-min'
+                : 'grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 w-full auto-rows-min'
             }`}>
               {filteredRecipes.map((recipe) => (
                 <RecipeCard
@@ -160,11 +128,16 @@ function App() {
                 />
               ))}
             </div>
-          ) : (
-            <p role="status" aria-live="polite" className="py-12 text-center text-[#7b4e3d]">
-              {t('search.noResults')}
-            </p>
           )}
+
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className={filteredRecipes.length === 0 ? 'py-12 text-center text-[#7b4e3d]' : 'sr-only'}
+          >
+            {filteredRecipes.length === 0 ? t('search.noResults') : ''}
+          </p>
         </main>
       </div>
       <Footer />
