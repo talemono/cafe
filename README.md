@@ -8,20 +8,22 @@
 ![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange.svg)](LICENSE)
 
-A clean, fast, and cozy coffee recipe book built with React, TypeScript, Tailwind CSS v4, and Vite. Browse 31 classic and specialty coffee recipes in 5 languages—online or offline as an installable Progressive Web App (PWA).
+A fast, cozy, mobile- and tablet-first coffee recipe book built with React, TypeScript, Tailwind CSS v4, and Vite. Browse 31 classic and specialty coffee recipes in 5 languages—online or offline as an installable Progressive Web App (PWA).
 
 ---
 
 ## Features
 
-- **31 Coffee Recipes:** Classic espresso drinks, manual brews, iced coffees, Argentine specialties (*Submarino*, *Cortado Argentino*), and coffee cocktails.
-- **Instant Accent-Insensitive Search:** Search by title or ingredients without worrying about diacritics (e.g., `cafe` matches `Café`, `azucar` matches `Azúcar`).
-- **Sticky Single-Row Filter Chips & Favorites:** Filter by temperature (Hot / Cold), alcohol content (With / Without alcohol), and saved favorites directly from a compact horizontal chip bar.
-- **Mobile & Tablet UX:** Opens recipes in a native-feeling Bottom Sheet on mobile, switches to a Master-Detail split view on tablet/desktop, supports the Screen Wake Lock API while brewing, and offers Grid & List views (persisted locally in `localStorage` with safe fallbacks).
-- **Espresso Dark Mode:** Warm dark theme designed for low-light brewing with zero overscroll flicker.
-- **Multi-Language (i18n):** Lightweight, dependency-free i18n that auto-detects the browser locale (`es-AR`, `en-US`, `pt-BR`, etc.) and supports 5 languages with lazy-loaded, runtime-cached bundles for faster startup.
-- **Offline-First PWA:** Deduplicated precached assets, dedicated maskable Android icon, inline SVG flag icons, and a 100% offline local Cafecito SVG button (no external CDN dependencies).
-- **Accessible by Design:** Semantic landmarks, keyboard navigation (`Tab`, `Enter`, `Space`, `Escape`), ARIA attributes, `aria-live` result announcements, visible focus rings, and `prefers-reduced-motion` support.
+- **31 Coffee Recipes:** Classic espresso drinks, manual brews, iced coffees, Argentine specialties (*Submarino*, *Cortado Argentino*), and coffee cocktails—each with a unique emoji identifier.
+- **Mobile & Tablet-First UX:** Opens recipes in a swipe-to-dismiss Bottom Sheet on mobile, switches to a sticky Master-Detail split view on tablet and desktop, enforces accessible `44×44px` touch targets, supports iOS/iPadOS `safe-area` insets, and offers Grid & List views (persisted in `localStorage` with safe fallbacks).
+- **Scannable Recipe View:** Displays quick badges for grams, temperature, and alcohol content, splits preparation instructions into automatically capitalized numbered steps, highlights *Pro Tips*, and supports the **Screen Wake Lock API** to keep your screen on while brewing.
+- **Instant Pre-Indexed Search:** Accent-insensitive search across titles, ingredients, preparation steps, and *Pro Tips* (e.g., `v60`, `chemex`, `cafe`, `azucar`).
+- **Sticky Filter Bar & Favorites:** Compact sticky search bar with a single horizontally scrollable row of filter chips (Favorites with count badge, Hot/Cold, With/Without alcohol, and quick Clear) plus a live results counter.
+- **Shareable URLs & Native Back Navigation:** Syncs the open recipe with `?recipe=<id>` via the History API so you can share direct links and close recipes with the browser/device Back button.
+- **Espresso Dark Mode:** Warm low-light theme that respects system preference, persists in `localStorage`, updates `<meta name="theme-color">`, and matches `html`/`body` backgrounds to prevent white overscroll flashes on iOS.
+- **Lightweight Multi-Language (i18n):** Custom dependency-free i18n engine that detects the browser locale (`es-AR`, `en-US`, `pt-BR`, etc.), resolves the initial language before first paint (zero flash), lazy-loads non-Spanish chunks, and runtime-caches them (`CacheFirst`) via Workbox.
+- **100% Offline-First PWA:** Deduplicated precached assets, dedicated Android *maskable* icon, inline SVG flags, and a local inline SVG Cafecito button (no external image or font CDN dependencies).
+- **Accessible by Design:** Semantic landmarks, keyboard navigation (`Tab`, `Enter`, `Space`, `Escape`), `role="dialog"`/`aria-modal` support, `aria-live` result announcements, visible focus rings, and `prefers-reduced-motion` support.
 
 ---
 
@@ -33,8 +35,8 @@ A clean, fast, and cozy coffee recipe book built with React, TypeScript, Tailwin
 | Styling | Tailwind CSS v4 |
 | Build & PWA | Vite 7 + `vite-plugin-pwa` (Workbox) |
 | Internationalization | Lightweight custom dependency-free i18n |
-| Icons | `lucide-react` + inline SVG flags |
-| Testing | Vitest + Testing Library (`jsdom`) |
+| Icons | `lucide-react` + inline SVG flags & badges |
+| Testing | Vitest + Testing Library (`jsdom`) — unit, integration, and i18n parity tests |
 | Linting | ESLint 9 + `typescript-eslint` |
 | Hosting & Headers | Vercel (`vercel.json`) & Netlify (`netlify.toml`) |
 
@@ -78,19 +80,21 @@ Open `http://localhost:5173` in your browser.
 ├── .github/workflows/ci.yml   # GitHub Actions CI (lint, typecheck, test, build)
 ├── netlify.toml               # Netlify build & HTTP security/cache headers
 ├── vercel.json                # Vercel HTTP security/cache headers
-├── public/                    # Favicon and PWA icons
+├── public/                    # Favicon, standard, and maskable PWA icons
 └── src/
-    ├── components/            # Footer, LanguageSelector, RecipeCard, RecipeFilters
+    ├── components/            # Footer, LanguageSelector, RecipeCard, RecipeDetail, RecipeFilters
     ├── data/recipes.ts        # Canonical list of 31 recipe IDs & metadata
+    ├── hooks/                 # useFavorites, useMediaQuery, useRecipeUrlSync, useTheme, useWakeLock
     ├── i18n/
     │   ├── i18n.ts            # Lightweight i18n module with lazy-loaded locales
-    │   ├── i18n.parity.test.ts# Automated parity test across all 5 languages
+    │   ├── i18n.parity.test.ts# Automated parity & emoji uniqueness test across all 5 languages
     │   └── locales/           # UI strings & per-language recipe JSON files
     ├── test/setup.ts          # Vitest & Testing Library setup
     ├── types/recipe.ts        # Shared TypeScript types
-    ├── utils/                 # Pure filtering/search helpers + unit tests
+    ├── utils/                 # Pure filtering/search/step helpers + unit tests
+    ├── App.test.tsx           # Integration & accessibility tests
     ├── App.tsx                # Main application shell
-    └── main.tsx               # Entry point (+ Vercel Analytics & Speed Insights)
+    └── main.tsx               # Entry point (theme/i18n bootstrap + Vercel Analytics & Speed Insights)
 ```
 
 ---
@@ -109,9 +113,9 @@ Spanish (`es`) is bundled eagerly as the fallback language; the remaining locale
 
 ### Adding a New Recipe
 
-1. Add the recipe metadata entry (`id`, `emoji`, `isHot`, optional `hasAlcohol`) to `src/data/recipes.ts`.
-2. Add the matching key with all 6 required fields (`title`, `ingredients`, `grams`, `proportions`, `preparation`, `proTip`) to every file under `src/i18n/locales/recipes/`.
-3. Run `npm test` — `i18n.parity.test.ts` automatically verifies 100% parity across all 5 languages.
+1. Add the recipe metadata entry (`id`, unique `emoji`, `isHot`, optional `hasAlcohol`) to `src/data/recipes.ts`.
+2. Add the matching key with all 6 required fields (`title`, `ingredients`, `grams`, `proportions`, `preparation`, `proTip`) to every file under `src/i18n/locales/recipes/`. Use `→` in `preparation` to separate steps—each step is automatically numbered and capitalized in the UI.
+3. Run `npm test` — `i18n.parity.test.ts` automatically verifies emoji uniqueness and 100% parity across all 5 languages.
 
 ---
 
@@ -131,7 +135,7 @@ Every push and pull request targeting `main` runs the GitHub Actions workflow in
 
 Both `vercel.json` and `netlify.toml` configure strict HTTP security headers:
 
-- `Content-Security-Policy` (restricted to `'self'`, Vercel Analytics/Speed Insights, and Cafecito button assets)
+- `Content-Security-Policy` (strict policy with no inline scripts, restricted to `'self'` and Vercel Analytics/Speed Insights endpoints)
 - `Strict-Transport-Security` (HSTS)
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
