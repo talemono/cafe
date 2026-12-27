@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Star } from 'lucide-react';
+import { Star, StickyNote } from 'lucide-react';
 import type { TFunction } from '../i18n/i18n';
 import type { Recipe, RecipeId } from '../data/recipes';
 import type { RecipeTextKey, ViewMode } from '../types/recipe';
@@ -8,6 +8,7 @@ interface RecipeCardProps {
   recipe: Recipe;
   isActive: boolean;
   isFavorite: boolean;
+  hasNote?: boolean;
   viewMode: ViewMode;
   onSelect: (id: RecipeId) => void;
   onToggleFavorite: (id: RecipeId) => void;
@@ -19,6 +20,7 @@ const RecipeCard = memo(({
   recipe,
   isActive,
   isFavorite,
+  hasNote = false,
   viewMode,
   onSelect,
   onToggleFavorite,
@@ -86,6 +88,16 @@ const RecipeCard = memo(({
                 className="inline-flex items-center leading-none"
               >
                 🍸
+              </span>
+            )}
+            {hasNote && (
+              <span
+                role="img"
+                aria-label={t('notes.hasNote')}
+                title={t('notes.hasNote')}
+                className="inline-flex items-center leading-none text-[#b07a4f] dark:text-[#d49a6a]"
+              >
+                <StickyNote className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             )}
           </span>

@@ -16,13 +16,18 @@ A fast, cozy, mobile- and tablet-first coffee recipe book built with React, Type
 
 - **31 Coffee Recipes:** Classic espresso drinks, manual brews, iced coffees, Argentine specialties (*Submarino*, *Cortado Argentino*), and coffee cocktails—each with a unique emoji identifier.
 - **Mobile & Tablet-First UX:** Opens recipes in a swipe-to-dismiss Bottom Sheet on mobile, switches to a sticky Master-Detail split view on tablet and desktop, enforces accessible `44×44px` touch targets, supports iOS/iPadOS `safe-area` insets, and offers Grid & List views (persisted in `localStorage` with safe fallbacks).
-- **Scannable Recipe View:** Displays quick badges for grams, temperature, and alcohol content, splits preparation instructions into automatically capitalized numbered steps, highlights *Pro Tips*, and supports the **Screen Wake Lock API** to keep your screen on while brewing.
+- **Scannable Recipe View:** Displays quick badges for grams, temperature, and alcohol content, an interactive **layered SVG cup diagram** across 5 vessel types (`demitasse`, `mug`, `tall-glass`, `footed-glass`, `rocks-glass`) with animated steam, garnishes, and synchronized legend, splits preparation instructions into an interactive **checkable step checklist**, highlights *Pro Tips*, and supports the **Screen Wake Lock API** while reading or running a timer.
+- **Barista Toolkit (100% Client-Side):**
+  - **Serving Multiplier (`1× / 2× / 3×`):** Safely scales coffee dose badges, cup diagram legend quantities, and proportion amounts without altering ratios (`1:16`), percentages, or temperatures.
+  - **Multi-Stage Brew Timer:** Drift-free timestamp countdown (e.g., V60 bloom → pour) with optional Web Audio chime, mute toggle, haptic vibration feedback, and Cold Brew steep-time notes.
+  - **Ratio Calculator Modal:** Bidirectional coffee/water/ratio converter with one-tap presets (`Espresso 1:2`, `Moka 1:7`, `French Press 1:15`, `V60 1:16`, `Cold Brew 1:5`) and approximate cup yield.
+  - **Native Share & Personal Notes:** One-tap Web Share API with clipboard fallback and `aria-live` confirmation, plus private per-recipe notes persisted in `localStorage` with card indicator badges.
 - **Instant Pre-Indexed Search:** Accent-insensitive search across titles, ingredients, preparation steps, and *Pro Tips* (e.g., `v60`, `chemex`, `cafe`, `azucar`).
-- **Sticky Filter Bar & Favorites:** Compact sticky search bar with a single horizontally scrollable row of filter chips (Favorites with count badge, Hot/Cold, With/Without alcohol, and quick Clear) plus a live results counter.
+- **Sticky Filter Bar, Equipment Filter & Random Picker:** Compact sticky search bar with filter chips (Favorites with count badge, Equipment popover — no espresso machine, espresso, filter, French press, moka — Surprise Me random picker, Hot/Cold, With/Without alcohol, and quick Clear) plus a live results counter.
 - **Shareable URLs & Native Back Navigation:** Syncs the open recipe with `?recipe=<id>` via the History API so you can share direct links and close recipes with the browser/device Back button.
 - **Espresso Dark Mode:** Warm low-light theme that respects system preference, persists in `localStorage`, updates `<meta name="theme-color">`, and matches `html`/`body` backgrounds to prevent white overscroll flashes on iOS.
 - **Lightweight Multi-Language (i18n):** Custom dependency-free i18n engine that detects the browser locale (`es-AR`, `en-US`, `pt-BR`, etc.), resolves the initial language before first paint (zero flash), lazy-loads non-Spanish chunks, and runtime-caches them (`CacheFirst`) via Workbox.
-- **100% Offline-First PWA:** Deduplicated precached assets, dedicated Android *maskable* icon, inline SVG flags, and a local inline SVG Cafecito button (no external image or font CDN dependencies).
+- **100% Offline-First PWA + Install Prompt:** Deduplicated precached assets, dedicated Android *maskable* icon, non-intrusive install banner (`beforeinstallprompt` + iOS Safari tip), inline SVG flags, and a local inline SVG Cafecito button (no external image or font CDN dependencies).
 - **Accessible by Design:** Semantic landmarks, keyboard navigation (`Tab`, `Enter`, `Space`, `Escape`), `role="dialog"`/`aria-modal` support, `aria-live` result announcements, visible focus rings, and `prefers-reduced-motion` support.
 
 ---
@@ -82,16 +87,18 @@ Open `http://localhost:5173` in your browser.
 ├── vercel.json                # Vercel HTTP security/cache headers
 ├── public/                    # Favicon, standard, and maskable PWA icons
 └── src/
-    ├── components/            # Footer, LanguageSelector, RecipeCard, RecipeDetail, RecipeFilters
-    ├── data/recipes.ts        # Canonical list of 31 recipe IDs & metadata
-    ├── hooks/                 # useFavorites, useMediaQuery, useRecipeUrlSync, useTheme, useWakeLock
+    ├── components/            # BrewTimer, CoffeeCupDiagram, Footer, InstallPwaBanner, LanguageSelector, RatioCalculatorModal, RecipeCard, RecipeDetail, RecipeFilters
+    ├── data/
+    │   ├── recipes.ts         # Canonical list of 31 recipe IDs & metadata
+    │   └── recipeSpecs.ts     # Structured brew method, vessel, layer, dose & timer specs
+    ├── hooks/                 # useFavorites, useMediaQuery, usePwaInstall, useRecipeNotes, useRecipeUrlSync, useTheme, useWakeLock
     ├── i18n/
     │   ├── i18n.ts            # Lightweight i18n module with lazy-loaded locales
-    │   ├── i18n.parity.test.ts# Automated parity & emoji uniqueness test across all 5 languages
+    │   ├── i18n.parity.test.ts# Automated parity, spec & emoji uniqueness test across all 5 languages
     │   └── locales/           # UI strings & per-language recipe JSON files
     ├── test/setup.ts          # Vitest & Testing Library setup
     ├── types/recipe.ts        # Shared TypeScript types
-    ├── utils/                 # Pure filtering/search/step helpers + unit tests
+    ├── utils/                 # brewAudio (Web Audio + haptics) & pure filtering/scaling helpers + unit tests
     ├── App.test.tsx           # Integration & accessibility tests
     ├── App.tsx                # Main application shell
     └── main.tsx               # Entry point (theme/i18n bootstrap + Vercel Analytics & Speed Insights)
@@ -114,8 +121,9 @@ Spanish (`es`) is bundled eagerly as the fallback language; the remaining locale
 ### Adding a New Recipe
 
 1. Add the recipe metadata entry (`id`, unique `emoji`, `isHot`, optional `hasAlcohol`) to `src/data/recipes.ts`.
-2. Add the matching key with all 6 required fields (`title`, `ingredients`, `grams`, `proportions`, `preparation`, `proTip`) to every file under `src/i18n/locales/recipes/`. Use `→` in `preparation` to separate steps—each step is automatically numbered and capitalized in the UI.
-3. Run `npm test` — `i18n.parity.test.ts` automatically verifies emoji uniqueness and 100% parity across all 5 languages.
+2. Add the matching visual and brew specification (`method`, `vessel`, `layers`, optional `doseGrams`, `hasIce`, `garnish`, `timerStages`, `steepNote`) to `src/data/recipeSpecs.ts`.
+3. Add the matching key with all 6 required fields (`title`, `ingredients`, `grams`, `proportions`, `preparation`, `proTip`) to every file under `src/i18n/locales/recipes/`. Use `→` in `preparation` to separate steps—each step is automatically numbered and capitalized in the UI.
+4. Run `npm test` — `i18n.parity.test.ts` automatically verifies `recipeSpecs` coverage, emoji uniqueness, and 100% parity across all 5 languages.
 
 ---
 

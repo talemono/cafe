@@ -58,6 +58,110 @@
       "buyMeACoffee": "Buy me a coffee",
       "copyright": "Made with love and ad-free",
       "contact": "Contact"
+    },
+    "layers": {
+      "diagramTitle": "Cup layers",
+      "diagramAlt": "Layers of {{recipe}}",
+      "iceNote": "Served over ice",
+      "espresso": "Espresso",
+      "coffee": "Coffee",
+      "cold-brew": "Cold brew",
+      "water": "Hot water",
+      "tonic": "Tonic water",
+      "milk": "Milk",
+      "microfoam": "Microfoam",
+      "foam": "Foam",
+      "cream-milk": "Half & half",
+      "whipped-cream": "Whipped cream",
+      "condensed-milk": "Condensed milk",
+      "chocolate": "Chocolate",
+      "syrup": "Syrup",
+      "chai": "Chai tea",
+      "ice-cream": "Ice cream",
+      "spirit": "Spirit",
+      "vermouth": "Vermouth",
+      "nitro-foam": "Nitro foam"
+    },
+    "servings": {
+      "label": "Servings",
+      "one": "1×",
+      "two": "2×",
+      "three": "3×"
+    },
+    "timer": {
+      "title": "Timer",
+      "openChip": "Timer {{time}}",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "done": "Done!",
+      "mute": "Mute sound",
+      "unmute": "Enable sound",
+      "stageProgress": "Stage {{current}}/{{total}}",
+      "steepTime": "Cold steep",
+      "stages": {
+        "extract": "Extract",
+        "bloom": "Bloom",
+        "pour": "Pour",
+        "steep": "Steep",
+        "heat": "Simmer"
+      }
+    },
+    "checklist": {
+      "hint": "Tap each step to check it off",
+      "completed": "Completed",
+      "markDone": "Mark step as done",
+      "markUndone": "Unmark step"
+    },
+    "share": {
+      "button": "Share",
+      "copied": "Link copied",
+      "failed": "Could not copy"
+    },
+    "notes": {
+      "title": "My notes",
+      "add": "Add note",
+      "placeholder": "e.g. grind setting 14, 92°C water, slightly bright...",
+      "saved": "Saved",
+      "clear": "Clear note",
+      "hasNote": "Has note"
+    },
+    "equipment": {
+      "label": "Method",
+      "all": "All",
+      "noEspresso": "No espresso",
+      "espresso": "Espresso",
+      "filter": "Pour over",
+      "frenchPress": "French press",
+      "moka": "Moka pot"
+    },
+    "random": {
+      "button": "Surprise me",
+      "ariaLabel": "Pick a random recipe"
+    },
+    "calculator": {
+      "open": "Calculator",
+      "title": "Ratio calculator",
+      "close": "Close calculator",
+      "coffeeGrams": "Coffee (g)",
+      "waterMl": "Water (ml)",
+      "ratio": "Ratio (1:X)",
+      "presets": "Presets",
+      "approxCups": "~{{cups}} cups",
+      "approxCupsSingle": "~1 cup",
+      "presetEspresso": "Espresso",
+      "presetMoka": "Moka",
+      "presetFrenchPress": "Press",
+      "presetFilter": "Pour over",
+      "presetColdBrew": "Cold Brew"
+    },
+    "install": {
+      "title": "Install recipe book",
+      "body": "Open your recipes instantly from your home screen, even offline.",
+      "button": "Install",
+      "iosTip": "In Safari, tap Share then “Add to Home Screen”.",
+      "dismiss": "Dismiss install prompt"
     }
   }
 }

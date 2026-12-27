@@ -49,3 +49,28 @@ html.dark body {
     animation: none;
   }
 }
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  40% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.animate-steam {
+  animation: steam-rise 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-steam {
+    animation: none;
+    opacity: 0.25;
+  }
+}

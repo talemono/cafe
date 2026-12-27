@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data/recipes';
+import { recipeSpecs } from '../data/recipeSpecs';
 import type { RecipeTextKey } from '../types/recipe';
 
 import uiEN from './locales/en.json';
@@ -74,6 +75,28 @@ describe('i18n parity', () => {
             typeof entry[field] === 'string' && entry[field].trim().length > 0,
             `Missing or empty "${id}.${field}" in locale "${lang}"`,
           ).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('has valid recipeSpecs entries for all 31 recipes', () => {
+    const recipeIds = recipes.map((recipe) => recipe.id);
+    expect(Object.keys(recipeSpecs).sort()).toEqual([...recipeIds].sort());
+
+    for (const id of recipeIds) {
+      const spec = recipeSpecs[id];
+      expect(spec, `Missing recipeSpec for "${id}"`).toBeDefined();
+      expect(spec.layers.length, `Empty layers for "${id}"`).toBeGreaterThan(0);
+
+      for (const layer of spec.layers) {
+        expect(layer.ratio, `Non-positive layer ratio for "${id}.${layer.kind}"`).toBeGreaterThan(0);
+      }
+
+      if (spec.timerStages) {
+        expect(spec.timerStages.length, `Empty timerStages for "${id}"`).toBeGreaterThan(0);
+        for (const stage of spec.timerStages) {
+          expect(stage.seconds, `Non-positive timer seconds for "${id}.${stage.labelKey}"`).toBeGreaterThan(0);
         }
       }
     }

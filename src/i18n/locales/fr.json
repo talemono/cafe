@@ -58,6 +58,110 @@
       "buyMeACoffee": "Offrez-moi un café",
       "copyright": "Fait avec amour et sans publicité",
       "contact": "Contact"
+    },
+    "layers": {
+      "diagramTitle": "Couches dans la tasse",
+      "diagramAlt": "Couches de {{recipe}}",
+      "iceNote": "Servi avec glace",
+      "espresso": "Espresso",
+      "coffee": "Café",
+      "cold-brew": "Cold brew",
+      "water": "Eau chaude",
+      "tonic": "Eau tonique",
+      "milk": "Lait",
+      "microfoam": "Micro-mousse",
+      "foam": "Mousse",
+      "cream-milk": "Crème et lait",
+      "whipped-cream": "Crème fouettée",
+      "condensed-milk": "Lait condensé",
+      "chocolate": "Chocolat",
+      "syrup": "Sirop",
+      "chai": "Thé chai",
+      "ice-cream": "Glace",
+      "spirit": "Spiritueux",
+      "vermouth": "Vermouth",
+      "nitro-foam": "Mousse nitro"
+    },
+    "servings": {
+      "label": "Portions",
+      "one": "1×",
+      "two": "2×",
+      "three": "3×"
+    },
+    "timer": {
+      "title": "Minuteur",
+      "openChip": "Minuteur {{time}}",
+      "start": "Démarrer",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "reset": "Réinitialiser",
+      "done": "Terminé !",
+      "mute": "Couper le son",
+      "unmute": "Activer le son",
+      "stageProgress": "Étape {{current}}/{{total}}",
+      "steepTime": "Infusion à froid",
+      "stages": {
+        "extract": "Extraction",
+        "bloom": "Pré-infusion",
+        "pour": "Versement",
+        "steep": "Infusion",
+        "heat": "Feu doux"
+      }
+    },
+    "checklist": {
+      "hint": "Touchez chaque étape pour la cocher",
+      "completed": "Terminées",
+      "markDone": "Marquer l'étape comme terminée",
+      "markUndone": "Décocher l'étape"
+    },
+    "share": {
+      "button": "Partager",
+      "copied": "Lien copié",
+      "failed": "Copie impossible"
+    },
+    "notes": {
+      "title": "Mes notes",
+      "add": "Ajouter une note",
+      "placeholder": "Ex. mouture 14, eau à 92°C, légèrement acidulé...",
+      "saved": "Enregistrée",
+      "clear": "Effacer la note",
+      "hasNote": "Contient une note"
+    },
+    "equipment": {
+      "label": "Méthode",
+      "all": "Tous",
+      "noEspresso": "Sans espresso",
+      "espresso": "Espresso",
+      "filter": "Filtré",
+      "frenchPress": "Presse française",
+      "moka": "Moka"
+    },
+    "random": {
+      "button": "Surprenez-moi",
+      "ariaLabel": "Choisir une recette au hasard"
+    },
+    "calculator": {
+      "open": "Calculatrice",
+      "title": "Calculateur de ratio",
+      "close": "Fermer la calculatrice",
+      "coffeeGrams": "Café (g)",
+      "waterMl": "Eau (ml)",
+      "ratio": "Ratio (1:X)",
+      "presets": "Méthodes",
+      "approxCups": "~{{cups}} tasses",
+      "approxCupsSingle": "~1 tasse",
+      "presetEspresso": "Espresso",
+      "presetMoka": "Moka",
+      "presetFrenchPress": "Presse",
+      "presetFilter": "Filtré",
+      "presetColdBrew": "Cold Brew"
+    },
+    "install": {
+      "title": "Installer le livre de recettes",
+      "body": "Accédez à vos recettes depuis l'écran d'accueil, même hors ligne.",
+      "button": "Installer",
+      "iosTip": "Dans Safari, touchez Partager puis « Sur l'écran d'accueil ».",
+      "dismiss": "Fermer l'avis d'installation"
     }
   }
 }

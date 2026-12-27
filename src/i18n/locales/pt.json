@@ -58,6 +58,110 @@
       "buyMeACoffee": "Me pague um café",
       "copyright": "Feito com amor e sem anúncios",
       "contact": "Contato"
+    },
+    "layers": {
+      "diagramTitle": "Camadas na xícara",
+      "diagramAlt": "Camadas de {{recipe}}",
+      "iceNote": "Servido com gelo",
+      "espresso": "Espresso",
+      "coffee": "Café",
+      "cold-brew": "Cold brew",
+      "water": "Água quente",
+      "tonic": "Água tônica",
+      "milk": "Leite",
+      "microfoam": "Microespuma",
+      "foam": "Espuma",
+      "cream-milk": "Creme e leite",
+      "whipped-cream": "Creme batido",
+      "condensed-milk": "Leite condensado",
+      "chocolate": "Chocolate",
+      "syrup": "Xarope",
+      "chai": "Chá chai",
+      "ice-cream": "Sorvete",
+      "spirit": "Destilado",
+      "vermouth": "Vermute",
+      "nitro-foam": "Espuma nitro"
+    },
+    "servings": {
+      "label": "Porções",
+      "one": "1×",
+      "two": "2×",
+      "three": "3×"
+    },
+    "timer": {
+      "title": "Cronômetro",
+      "openChip": "Cronômetro {{time}}",
+      "start": "Iniciar",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "reset": "Reiniciar",
+      "done": "Pronto!",
+      "mute": "Silenciar som",
+      "unmute": "Ativar som",
+      "stageProgress": "Etapa {{current}}/{{total}}",
+      "steepTime": "Infusão a frio",
+      "stages": {
+        "extract": "Extração",
+        "bloom": "Pré-infusão",
+        "pour": "Despejo",
+        "steep": "Infusão",
+        "heat": "Fogo baixo"
+      }
+    },
+    "checklist": {
+      "hint": "Toque em cada passo para marcar",
+      "completed": "Concluídos",
+      "markDone": "Marcar passo como concluído",
+      "markUndone": "Desmarcar passo"
+    },
+    "share": {
+      "button": "Compartilhar",
+      "copied": "Link copiado",
+      "failed": "Não foi possível copiar"
+    },
+    "notes": {
+      "title": "Minhas notas",
+      "add": "Adicionar nota",
+      "placeholder": "Ex. moagem 14, água a 92°C, ficou um pouco ácido...",
+      "saved": "Salva",
+      "clear": "Apagar nota",
+      "hasNote": "Tem nota"
+    },
+    "equipment": {
+      "label": "Método",
+      "all": "Todos",
+      "noEspresso": "Sem espresso",
+      "espresso": "Espresso",
+      "filter": "Filtrado",
+      "frenchPress": "Prensa francesa",
+      "moka": "Moka"
+    },
+    "random": {
+      "button": "Surpreenda-me",
+      "ariaLabel": "Escolher uma receita aleatória"
+    },
+    "calculator": {
+      "open": "Calculadora",
+      "title": "Calculadora de proporção",
+      "close": "Fechar calculadora",
+      "coffeeGrams": "Café (g)",
+      "waterMl": "Água (ml)",
+      "ratio": "Proporção (1:X)",
+      "presets": "Métodos",
+      "approxCups": "~{{cups}} xícaras",
+      "approxCupsSingle": "~1 xícara",
+      "presetEspresso": "Espresso",
+      "presetMoka": "Moka",
+      "presetFrenchPress": "Prensa",
+      "presetFilter": "Filtrado",
+      "presetColdBrew": "Cold Brew"
+    },
+    "install": {
+      "title": "Instale o livro de receitas",
+      "body": "Acesse suas receitas na hora pela tela inicial, mesmo offline.",
+      "button": "Instalar",
+      "iosTip": "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.",
+      "dismiss": "Fechar aviso de instalação"
     }
   }
 }

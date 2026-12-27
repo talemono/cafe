@@ -1,21 +1,34 @@
-import { Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Dices, Search, X } from 'lucide-react';
 import type { TFunction } from '../i18n/i18n';
-import type { AlcoholFilter, TemperatureFilter } from '../types/recipe';
+import type { AlcoholFilter, EquipmentFilter, TemperatureFilter } from '../types/recipe';
 
 interface RecipeFiltersProps {
   searchQuery: string;
   temperatureFilter: TemperatureFilter;
   alcoholFilter: AlcoholFilter;
+  equipmentFilter: EquipmentFilter;
   favoritesOnly: boolean;
   favoritesCount: number;
   resultsCount: number;
   onSearchChange: (query: string) => void;
   onTemperatureChange: (filter: TemperatureFilter) => void;
   onAlcoholChange: (filter: AlcoholFilter) => void;
+  onEquipmentChange: (filter: EquipmentFilter) => void;
   onToggleFavoritesOnly: () => void;
+  onPickRandom: () => void;
   onClearAll: () => void;
   t: TFunction;
 }
+
+const EQUIPMENT_OPTIONS: ReadonlyArray<{ value: EquipmentFilter; labelKey: string }> = [
+  { value: 'all', labelKey: 'equipment.all' },
+  { value: 'no-espresso', labelKey: 'equipment.noEspresso' },
+  { value: 'espresso', labelKey: 'equipment.espresso' },
+  { value: 'filter', labelKey: 'equipment.filter' },
+  { value: 'french-press', labelKey: 'equipment.frenchPress' },
+  { value: 'moka', labelKey: 'equipment.moka' },
+];
 
 const getChipClass = (isActive: boolean) => (
   `inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] px-3.5 rounded-full text-sm font-medium border touch-manipulation select-none active:scale-[0.97] transition-[background-color,color,border-color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#f4f0e8] dark:focus-visible:ring-offset-[#1c1411] ${
@@ -29,20 +42,58 @@ function RecipeFilters({
   searchQuery,
   temperatureFilter,
   alcoholFilter,
+  equipmentFilter,
   favoritesOnly,
   favoritesCount,
   resultsCount,
   onSearchChange,
   onTemperatureChange,
   onAlcoholChange,
+  onEquipmentChange,
   onToggleFavoritesOnly,
+  onPickRandom,
   onClearAll,
   t,
 }: RecipeFiltersProps) {
+  const [isEquipmentOpen, setIsEquipmentOpen] = useState(false);
+  const equipmentButtonRef = useRef<HTMLButtonElement>(null);
+  const equipmentMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isEquipmentOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (
+        !equipmentButtonRef.current?.contains(target)
+        && !equipmentMenuRef.current?.contains(target)
+      ) {
+        setIsEquipmentOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsEquipmentOpen(false);
+        equipmentButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isEquipmentOpen]);
+
   const hasActiveFilters = (
     searchQuery.trim().length > 0
     || temperatureFilter !== 'all'
     || alcoholFilter !== 'all'
+    || equipmentFilter !== 'all'
     || favoritesOnly
   );
 
@@ -53,6 +104,11 @@ function RecipeFilters({
   const toggleAlcohol = (target: Exclude<AlcoholFilter, 'all'>) => {
     onAlcoholChange(alcoholFilter === target ? 'all' : target);
   };
+
+  const activeEquipmentOption = EQUIPMENT_OPTIONS.find((opt) => opt.value === equipmentFilter);
+  const equipmentTriggerLabel = equipmentFilter === 'all'
+    ? t('equipment.label')
+    : t(activeEquipmentOption?.labelKey ?? 'equipment.label');
 
   const resultsLabel = resultsCount === 1
     ? t('search.resultsCountSingle')
@@ -123,6 +179,35 @@ function RecipeFilters({
         </button>
 
         <button
+          ref={equipmentButtonRef}
+          type="button"
+          aria-expanded={isEquipmentOpen}
+          aria-controls="equipment-filter-menu"
+          onClick={() => setIsEquipmentOpen((open) => !open)}
+          className={getChipClass(equipmentFilter !== 'all')}
+        >
+          <span aria-hidden="true">🫖</span>
+          <span>{equipmentTriggerLabel}</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={`w-3.5 h-3.5 transition-transform duration-150 motion-reduce:transition-none ${
+              isEquipmentOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={onPickRandom}
+          disabled={resultsCount === 0}
+          aria-label={t('random.ariaLabel')}
+          className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] px-3.5 rounded-full text-sm font-medium border bg-[#fff8f0] dark:bg-[#2a1f1a] text-[#5a3e36] dark:text-[#f4ece4] border-[#ddd0c0] dark:border-[#4a372e] hover:bg-[#efe5d8] dark:hover:bg-[#362822] disabled:opacity-45 disabled:cursor-not-allowed touch-manipulation select-none active:scale-[0.97] transition-[background-color,color,border-color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#f4f0e8] dark:focus-visible:ring-offset-[#1c1411]"
+        >
+          <Dices className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{t('random.button')}</span>
+        </button>
+
+        <button
           type="button"
           aria-pressed={temperatureFilter === 'hot'}
           onClick={() => toggleTemperature('hot')}
@@ -177,6 +262,44 @@ function RecipeFilters({
           {resultsLabel}
         </span>
       </div>
+
+      {isEquipmentOpen && (
+        <div
+          ref={equipmentMenuRef}
+          id="equipment-filter-menu"
+          role="group"
+          aria-label={t('equipment.label')}
+          className="absolute left-4 sm:left-6 top-full mt-1 z-40 w-[min(280px,calc(100vw-2rem))] rounded-2xl bg-[#fff8f0] dark:bg-[#2a1f1a] border border-[#e6d9c9] dark:border-[#4a372e] shadow-xl py-1.5"
+        >
+          {EQUIPMENT_OPTIONS.map((option) => {
+            const isSelected = equipmentFilter === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => {
+                  onEquipmentChange(option.value);
+                  setIsEquipmentOpen(false);
+                }}
+                className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-4 py-2 text-sm text-left touch-manipulation transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-[#f4ece2] dark:focus-visible:bg-[#362822] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] ${
+                  isSelected
+                    ? 'bg-[#f4ece2] dark:bg-[#362822] font-semibold text-[#5a3e36] dark:text-[#f4ece4]'
+                    : 'text-[#5a3e36] dark:text-[#d6c5b8] hover:bg-[#f4ece2] dark:hover:bg-[#362822]'
+                }`}
+              >
+                <span>{t(option.labelKey)}</span>
+                {isSelected && (
+                  <Check
+                    className="w-4 h-4 shrink-0 text-[#7b4e3d] dark:text-[#d49a6a]"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

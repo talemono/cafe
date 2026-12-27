@@ -58,6 +58,110 @@
       "buyMeACoffee": "Invitame un cafecito",
       "copyright": "Hecho con amor y sin publicidad",
       "contact": "Contacto"
+    },
+    "layers": {
+      "diagramTitle": "Capas en taza",
+      "diagramAlt": "Capas de {{recipe}}",
+      "iceNote": "Servido con hielo",
+      "espresso": "Espresso",
+      "coffee": "Café",
+      "cold-brew": "Cold brew",
+      "water": "Agua caliente",
+      "tonic": "Agua tónica",
+      "milk": "Leche",
+      "microfoam": "Microespuma",
+      "foam": "Espuma",
+      "cream-milk": "Crema y leche",
+      "whipped-cream": "Crema batida",
+      "condensed-milk": "Leche condensada",
+      "chocolate": "Chocolate",
+      "syrup": "Jarabe",
+      "chai": "Té chai",
+      "ice-cream": "Helado",
+      "spirit": "Destilado",
+      "vermouth": "Vermut",
+      "nitro-foam": "Espuma nitro"
+    },
+    "servings": {
+      "label": "Porciones",
+      "one": "1×",
+      "two": "2×",
+      "three": "3×"
+    },
+    "timer": {
+      "title": "Temporizador",
+      "openChip": "Temporizador {{time}}",
+      "start": "Iniciar",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "reset": "Reiniciar",
+      "done": "¡Listo!",
+      "mute": "Silenciar sonido",
+      "unmute": "Activar sonido",
+      "stageProgress": "Etapa {{current}}/{{total}}",
+      "steepTime": "Infusión en frío",
+      "stages": {
+        "extract": "Extracción",
+        "bloom": "Pre-infusión",
+        "pour": "Vertido",
+        "steep": "Infusión",
+        "heat": "Fuego bajo"
+      }
+    },
+    "checklist": {
+      "hint": "Tocá cada paso para marcarlo",
+      "completed": "Completados",
+      "markDone": "Marcar paso como completado",
+      "markUndone": "Desmarcar paso"
+    },
+    "share": {
+      "button": "Compartir",
+      "copied": "Enlace copiado",
+      "failed": "No se pudo copiar"
+    },
+    "notes": {
+      "title": "Mis notas",
+      "add": "Agregar nota",
+      "placeholder": "Ej. molienda 14, agua a 92°C, me quedó un poco ácida...",
+      "saved": "Guardada",
+      "clear": "Borrar nota",
+      "hasNote": "Tiene nota"
+    },
+    "equipment": {
+      "label": "Método",
+      "all": "Todos",
+      "noEspresso": "Sin espresso",
+      "espresso": "Espresso",
+      "filter": "Filtrado",
+      "frenchPress": "Prensa francesa",
+      "moka": "Moka"
+    },
+    "random": {
+      "button": "Sorprendeme",
+      "ariaLabel": "Elegir una receta al azar"
+    },
+    "calculator": {
+      "open": "Calculadora",
+      "title": "Calculadora de proporción",
+      "close": "Cerrar calculadora",
+      "coffeeGrams": "Café (g)",
+      "waterMl": "Agua (ml)",
+      "ratio": "Proporción (1:X)",
+      "presets": "Métodos",
+      "approxCups": "~{{cups}} tazas",
+      "approxCupsSingle": "~1 taza",
+      "presetEspresso": "Espresso",
+      "presetMoka": "Moka",
+      "presetFrenchPress": "Prensa",
+      "presetFilter": "Filtrado",
+      "presetColdBrew": "Cold Brew"
+    },
+    "install": {
+      "title": "Instalá el recetario",
+      "body": "Accedé al instante desde tu pantalla de inicio, incluso sin conexión.",
+      "button": "Instalar",
+      "iosTip": "En Safari tocá Compartir y luego «Agregar a inicio».",
+      "dismiss": "Cerrar aviso de instalación"
     }
   }
 }
