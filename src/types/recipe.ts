@@ -9,6 +9,7 @@ export type RecipeTextKey =
 export type ViewMode = 'grid' | 'list';
 export type TemperatureFilter = 'all' | 'hot' | 'cold';
 export type AlcoholFilter = 'all' | 'with' | 'without';
+export type ThemeMode = 'light' | 'dark';
 
 export interface RecipeMeta {
   id: string;

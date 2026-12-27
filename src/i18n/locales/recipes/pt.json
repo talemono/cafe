@@ -95,14 +95,6 @@
     "preparation": "Despeje água quente primeiro, depois adicione espresso",
     "proTip": "A diferença com o Americano é que o espresso é despejado sobre a água, preservando o creme"
   },
-  "irish-coffee": {
-    "title": "Irish Coffee",
-    "ingredients": "Café + Whiskey + Açúcar + Creme batido",
-    "grams": "Não aplicável (usa café preparado)",
-    "proportions": "1 xícara café (240ml) + 30ml whiskey + 1 colher de chá açúcar + creme batido",
-    "preparation": "Misture café, whiskey e açúcar. Cubra com creme batido",
-    "proTip": "Ideal para ocasiões especiais ou climas frios"
-  },
   "espresso-romano": {
     "title": "Espresso Romano",
     "ingredients": "Espresso + Casca de limão",
@@ -190,14 +182,6 @@
     "proportions": "30ml espresso + 30ml whisky escocês + 30ml creme batido + pitada de cacau em pó",
     "preparation": "Misture o espresso com o whisky → coroe com creme batido → polvilhe cacau em pó",
     "proTip": "Use um whisky defumado para realçar as notas do café"
-  },
-  "iced-coffee-latte": {
-    "title": "Café Latte Gelado",
-    "ingredients": "Café espresso + Leite frio + Gelo + Xarope (opcional)",
-    "grams": "14-18g (duplo espresso)",
-    "proportions": "60ml espresso + 120ml leite frio + bastante gelo + 15ml xarope (opcional)",
-    "preparation": "Prepare o espresso e deixe esfriar → encha um copo com gelo → adicione o leite frio → despeje o espresso → adicione xarope a gosto",
-    "proTip": "Para um sabor mais intenso, congele o café em cubos e use no lugar do gelo normal"
   },
   "cafe-goloso": {
     "title": "Café Guloso",

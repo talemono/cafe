@@ -8,18 +8,19 @@
 ![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-orange.svg)](LICENSE)
 
-A clean, fast, and cozy coffee recipe book built with React, TypeScript, Tailwind CSS v4, and Vite. Browse 33 classic and specialty coffee recipes in 5 languages—online or offline as an installable Progressive Web App (PWA).
+A clean, fast, and cozy coffee recipe book built with React, TypeScript, Tailwind CSS v4, and Vite. Browse 31 classic and specialty coffee recipes in 5 languages—online or offline as an installable Progressive Web App (PWA).
 
 ---
 
 ## Features
 
-- **33 Coffee Recipes:** Classic espresso drinks, manual brews, iced coffees, Argentine specialties (*Submarino*, *Cortado Argentino*), and coffee cocktails.
+- **31 Coffee Recipes:** Classic espresso drinks, manual brews, iced coffees, Argentine specialties (*Submarino*, *Cortado Argentino*), and coffee cocktails.
 - **Instant Accent-Insensitive Search:** Search by title or ingredients without worrying about diacritics (e.g., `cafe` matches `Café`, `azucar` matches `Azúcar`).
-- **Combined Filters:** Filter by temperature (Hot / Cold) and alcohol content (With / Without alcohol).
-- **Grid & List Views:** Switch between a compact grid and a detailed list layout (persisted locally in `localStorage` with safe fallbacks).
-- **Multi-Language (i18n):** Auto-detects the browser locale (`es-AR`, `en-US`, `pt-BR`, etc.) and supports 5 languages with lazy-loaded bundles for faster startup.
-- **Offline-First PWA:** Pre-cached assets, inline SVG flag icons (no external flag CDN dependency), and installable on desktop and mobile.
+- **Sticky Single-Row Filter Chips & Favorites:** Filter by temperature (Hot / Cold), alcohol content (With / Without alcohol), and saved favorites directly from a compact horizontal chip bar.
+- **Mobile & Tablet UX:** Opens recipes in a native-feeling Bottom Sheet on mobile, switches to a Master-Detail split view on tablet/desktop, supports the Screen Wake Lock API while brewing, and offers Grid & List views (persisted locally in `localStorage` with safe fallbacks).
+- **Espresso Dark Mode:** Warm dark theme designed for low-light brewing with zero overscroll flicker.
+- **Multi-Language (i18n):** Lightweight, dependency-free i18n that auto-detects the browser locale (`es-AR`, `en-US`, `pt-BR`, etc.) and supports 5 languages with lazy-loaded, runtime-cached bundles for faster startup.
+- **Offline-First PWA:** Deduplicated precached assets, dedicated maskable Android icon, inline SVG flag icons, and a 100% offline local Cafecito SVG button (no external CDN dependencies).
 - **Accessible by Design:** Semantic landmarks, keyboard navigation (`Tab`, `Enter`, `Space`, `Escape`), ARIA attributes, `aria-live` result announcements, visible focus rings, and `prefers-reduced-motion` support.
 
 ---
@@ -31,7 +32,7 @@ A clean, fast, and cozy coffee recipe book built with React, TypeScript, Tailwin
 | UI Framework | React 19 + TypeScript |
 | Styling | Tailwind CSS v4 |
 | Build & PWA | Vite 7 + `vite-plugin-pwa` (Workbox) |
-| Internationalization | `i18next` + `react-i18next` + `i18next-browser-languagedetector` |
+| Internationalization | Lightweight custom dependency-free i18n |
 | Icons | `lucide-react` + inline SVG flags |
 | Testing | Vitest + Testing Library (`jsdom`) |
 | Linting | ESLint 9 + `typescript-eslint` |
@@ -80,9 +81,9 @@ Open `http://localhost:5173` in your browser.
 ├── public/                    # Favicon and PWA icons
 └── src/
     ├── components/            # Footer, LanguageSelector, RecipeCard, RecipeFilters
-    ├── data/recipes.ts        # Canonical list of 33 recipe IDs & metadata
+    ├── data/recipes.ts        # Canonical list of 31 recipe IDs & metadata
     ├── i18n/
-    │   ├── i18n.ts            # i18next config with lazy-loaded locales
+    │   ├── i18n.ts            # Lightweight i18n module with lazy-loaded locales
     │   ├── i18n.parity.test.ts# Automated parity test across all 5 languages
     │   └── locales/           # UI strings & per-language recipe JSON files
     ├── test/setup.ts          # Vitest & Testing Library setup
@@ -96,7 +97,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Internationalization (i18n)
 
-Spanish (`es`) is bundled eagerly as the fallback language; the remaining locales are lazy-loaded on demand and pre-cached by Workbox for offline use.
+Spanish (`es`) is bundled eagerly as the fallback language; the remaining locales are lazy-loaded on demand and runtime-cached (`CacheFirst`) by Workbox for offline use without bloating the initial precache.
 
 | Code | Language | Native Name |
 | --- | --- | --- |

@@ -95,14 +95,6 @@
     "preparation": "Pour hot water first, then add espresso",
     "proTip": "The difference with Americano is that espresso is poured over water, preserving the crema"
   },
-  "irish-coffee": {
-    "title": "Irish Coffee",
-    "ingredients": "Coffee + Whiskey + Sugar + Whipped cream",
-    "grams": "Not applicable (uses brewed coffee)",
-    "proportions": "1 cup coffee (240ml) + 30ml whiskey + 1 teaspoon sugar + whipped cream",
-    "preparation": "Mix coffee, whiskey and sugar. Cover with whipped cream",
-    "proTip": "Ideal for special occasions or cold weather"
-  },
   "espresso-romano": {
     "title": "Espresso Romano",
     "ingredients": "Espresso + Lemon peel",
@@ -190,14 +182,6 @@
     "proportions": "30ml espresso + 30ml Scotch whisky + 30ml whipped cream + pinch of cocoa powder",
     "preparation": "Mix espresso with whisky → top with whipped cream → sprinkle cocoa powder",
     "proTip": "Use a smoky whisky to enhance the coffee notes"
-  },
-  "iced-coffee-latte": {
-    "title": "Iced Coffee Latte",
-    "ingredients": "Espresso coffee + Cold milk + Ice + Syrup (optional)",
-    "grams": "14-18g (double espresso)",
-    "proportions": "60ml espresso + 120ml cold milk + plenty of ice + 15ml syrup (optional)",
-    "preparation": "Prepare espresso and let cool → fill a glass with ice → add cold milk → pour espresso → add syrup to taste",
-    "proTip": "For a more intense flavor, freeze coffee into cubes and use instead of regular ice"
   },
   "cafe-goloso": {
     "title": "Sweet Coffee",

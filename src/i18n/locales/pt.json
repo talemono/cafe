@@ -7,11 +7,16 @@
       "cold": "Frios",
       "withAlcohol": "Com Álcool",
       "withoutAlcohol": "Sem Álcool",
-      "allAlcohol": "Com/Sem Álcool"
+      "allAlcohol": "Com/Sem Álcool",
+      "favorites": "Favoritos",
+      "clear": "Limpar"
     },
     "search": {
       "label": "Pesquisar receitas",
-      "placeholder": "Pesquisar por título ou ingredientes",
+      "placeholder": "Buscar café, ingrediente ou método (ex. V60)",
+      "clear": "Limpar busca",
+      "resultsCount": "{{count}} receitas",
+      "resultsCountSingle": "1 receita",
       "noResults": "Nenhuma receita encontrada"
     },
     "recipe": {
@@ -19,7 +24,21 @@
       "coffeeGrams": "Gramas de café",
       "proportions": "Proporções",
       "preparation": "Preparação",
-      "proTip": "Dica Profissional"
+      "proTip": "Dica Profissional",
+      "close": "Fechar receita",
+      "addFavorite": "Adicionar aos favoritos",
+      "removeFavorite": "Remover dos favoritos",
+      "keepAwake": "Manter tela ativa",
+      "screenAwakeOn": "Tela ativa",
+      "selectPromptTitle": "Escolha uma receita",
+      "selectPromptBody": "Toque em qualquer café para ver suas proporções e passos na hora.",
+      "hotBadge": "Quente",
+      "coldBadge": "Frio",
+      "alcoholBadge": "Com álcool"
+    },
+    "theme": {
+      "switchToDark": "Ativar modo escuro",
+      "switchToLight": "Ativar modo claro"
     },
     "viewMode": {
       "list": "Visualização em lista",
@@ -41,4 +60,4 @@
       "contact": "Contato"
     }
   }
-} 
+}

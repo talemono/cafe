@@ -7,11 +7,16 @@
       "cold": "Cold",
       "withAlcohol": "With Alcohol",
       "withoutAlcohol": "Without Alcohol",
-      "allAlcohol": "With/Without Alcohol"
+      "allAlcohol": "With/Without Alcohol",
+      "favorites": "Favorites",
+      "clear": "Clear"
     },
     "search": {
       "label": "Search recipes",
-      "placeholder": "Search by title or ingredients",
+      "placeholder": "Search coffee, ingredient, or method (e.g. V60)",
+      "clear": "Clear search",
+      "resultsCount": "{{count}} recipes",
+      "resultsCountSingle": "1 recipe",
       "noResults": "No recipes found"
     },
     "recipe": {
@@ -19,7 +24,21 @@
       "coffeeGrams": "Coffee grams",
       "proportions": "Proportions",
       "preparation": "Preparation",
-      "proTip": "Pro Tip"
+      "proTip": "Pro Tip",
+      "close": "Close recipe",
+      "addFavorite": "Add to favorites",
+      "removeFavorite": "Remove from favorites",
+      "keepAwake": "Keep screen awake",
+      "screenAwakeOn": "Screen awake",
+      "selectPromptTitle": "Choose a recipe",
+      "selectPromptBody": "Tap any coffee to view its proportions and steps instantly.",
+      "hotBadge": "Hot",
+      "coldBadge": "Cold",
+      "alcoholBadge": "Alcohol"
+    },
+    "theme": {
+      "switchToDark": "Switch to dark mode",
+      "switchToLight": "Switch to light mode"
     },
     "viewMode": {
       "list": "List view",
@@ -41,4 +60,4 @@
       "contact": "Contact"
     }
   }
-} 
+}

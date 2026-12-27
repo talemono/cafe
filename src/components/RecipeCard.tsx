@@ -1,13 +1,16 @@
 import { memo } from 'react';
-import type { TFunction } from 'i18next';
+import { Star } from 'lucide-react';
+import type { TFunction } from '../i18n/i18n';
 import type { Recipe, RecipeId } from '../data/recipes';
 import type { RecipeTextKey, ViewMode } from '../types/recipe';
 
 interface RecipeCardProps {
   recipe: Recipe;
   isActive: boolean;
+  isFavorite: boolean;
   viewMode: ViewMode;
-  onToggle: (id: RecipeId) => void;
+  onSelect: (id: RecipeId) => void;
+  onToggleFavorite: (id: RecipeId) => void;
   getRecipeText: (id: RecipeId, key: RecipeTextKey) => string;
   t: TFunction;
 }
@@ -15,89 +18,99 @@ interface RecipeCardProps {
 const RecipeCard = memo(({
   recipe,
   isActive,
+  isFavorite,
   viewMode,
-  onToggle,
+  onSelect,
+  onToggleFavorite,
   getRecipeText,
   t,
 }: RecipeCardProps) => {
-  const isGridExpanded = isActive && viewMode === 'grid';
-  const contentId = `recipe-content-${recipe.id}`;
+  const title = getRecipeText(recipe.id, 'title');
+  const grams = getRecipeText(recipe.id, 'grams');
+  const isGrid = viewMode === 'grid';
+  const hasAlcohol = 'hasAlcohol' in recipe && Boolean(recipe.hasAlcohol);
 
   return (
     <article
-      className={`bg-[#fff8f0] rounded-lg shadow-md hover:shadow-xl transition-all duration-300 motion-reduce:transition-none overflow-hidden transform ${
-        isGridExpanded
-          ? 'col-span-2 row-span-2 scale-105 z-10 relative'
-          : viewMode === 'grid'
-            ? 'hover:scale-[1.02]'
-            : 'hover:scale-105'
+      className={`relative rounded-xl bg-[#fff8f0] dark:bg-[#2a1f1a] border select-none transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none ${
+        isActive
+          ? 'border-[#7b4e3d] dark:border-[#d49a6a] ring-2 ring-[#7b4e3d] dark:ring-[#d49a6a] shadow-md'
+          : 'border-[#e6d9c9] dark:border-[#3d2e26] shadow-sm hover:border-[#cbb59f] dark:hover:border-[#5a4337] hover:shadow-md'
       }`}
     >
-      <h2 className="w-full">
-        <button
-          type="button"
-          onClick={() => onToggle(recipe.id)}
-          aria-expanded={isActive}
-          aria-controls={contentId}
-          className={`w-full text-center cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] focus-visible:ring-inset ${
-            isGridExpanded
-              ? 'p-4 sm:p-6 pb-2 sm:pb-3'
-              : viewMode === 'grid'
-                ? 'p-2 sm:p-3'
-                : 'p-4 sm:p-6'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`flex items-center justify-center ${
-              isGridExpanded
-                ? 'mb-4 text-4xl'
-                : viewMode === 'grid'
-                  ? 'mb-1 text-xl xs:text-2xl sm:text-3xl'
-                  : 'mb-4 text-4xl'
-            }`}
-          >
-            {recipe.emoji}
-          </span>
-          <span
-            className={`block font-semibold text-[#7b4e3d] text-center ${
-              isGridExpanded
-                ? 'text-xl mb-2'
-                : viewMode === 'grid'
-                  ? 'text-xs xs:text-sm sm:text-base'
-                  : 'text-xl'
-            }`}
-          >
-            {getRecipeText(recipe.id, 'title')}
-          </span>
-        </button>
-      </h2>
-
-      <div
-        id={contentId}
-        aria-hidden={!isActive}
-        className={`grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none ${
-          isActive ? 'grid-rows-[1fr] opacity-100 visible' : 'grid-rows-[0fr] opacity-0 invisible'
+      <button
+        type="button"
+        onClick={() => onSelect(recipe.id)}
+        aria-pressed={isActive}
+        className={`w-full h-full rounded-xl cursor-pointer touch-manipulation active:scale-[0.97] transition-transform duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] ${
+          isGrid
+            ? 'flex flex-col items-start text-left p-3 pt-2.5 min-h-[116px]'
+            : 'flex items-center gap-3.5 text-left p-3 pr-14 min-h-[72px]'
         }`}
       >
-        <div className="overflow-hidden">
-          <div
-            className={`space-y-1 sm:space-y-2 text-[#5a3e36] ${
-              isGridExpanded
-                ? 'px-4 sm:px-6 pb-4 sm:pb-6 text-sm sm:text-base'
-                : viewMode === 'grid'
-                  ? 'px-2 sm:px-3 pb-2 sm:pb-3 text-[10px] xs:text-xs sm:text-sm'
-                  : 'px-4 sm:px-6 pb-4 sm:pb-6 text-sm sm:text-base'
+        <span
+          aria-hidden="true"
+          className={
+            isGrid
+              ? 'flex items-center min-h-[36px] pr-11 whitespace-nowrap text-xl sm:text-2xl leading-none mb-2'
+              : 'flex items-center justify-center min-w-[44px] h-11 shrink-0 whitespace-nowrap text-2xl sm:text-3xl leading-none'
+          }
+        >
+          {recipe.emoji}
+        </span>
+
+        <span className={`flex flex-col min-w-0 ${isGrid ? 'w-full mt-auto' : 'flex-1'}`}>
+          <span
+            className={`font-semibold text-[#5a3e36] dark:text-[#f4ece4] leading-snug ${
+              isGrid ? 'text-sm sm:text-[15px] mb-1.5 line-clamp-2' : 'text-base mb-1 truncate'
             }`}
           >
-            <p><strong>{t('recipe.ingredients')}:</strong> {getRecipeText(recipe.id, 'ingredients')}</p>
-            <p><strong>{t('recipe.coffeeGrams')}:</strong> {getRecipeText(recipe.id, 'grams')}</p>
-            <p><strong>{t('recipe.proportions')}:</strong> {getRecipeText(recipe.id, 'proportions')}</p>
-            <p><strong>{t('recipe.preparation')}:</strong> {getRecipeText(recipe.id, 'preparation')}</p>
-            <p className="italic"><strong>{t('recipe.proTip')}:</strong> {getRecipeText(recipe.id, 'proTip')}</p>
-          </div>
-        </div>
-      </div>
+            {title}
+          </span>
+          {' '}
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] sm:text-xs font-medium text-[#7b4e3d] dark:text-[#d6c5b8]">
+            {grams && (
+              <span className="truncate max-w-full rounded bg-[#f2e8dc] dark:bg-[#362822] px-1.5 py-0.5 leading-tight">
+                {grams}
+              </span>
+            )}
+            <span
+              aria-hidden="true"
+              className="inline-flex items-center leading-none"
+            >
+              {recipe.isHot ? '🔥' : '❄️'}
+            </span>
+            {hasAlcohol && (
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center leading-none"
+              >
+                🍸
+              </span>
+            )}
+          </span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onToggleFavorite(recipe.id)}
+        aria-pressed={isFavorite}
+        aria-label={isFavorite ? t('recipe.removeFavorite') : t('recipe.addFavorite')}
+        title={isFavorite ? t('recipe.removeFavorite') : t('recipe.addFavorite')}
+        className={`absolute right-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full touch-manipulation select-none active:scale-[0.94] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] hover:bg-[#f2e8dc] dark:hover:bg-[#362822] ${
+          isGrid ? 'top-1' : 'top-1/2 -translate-y-1/2'
+        }`}
+      >
+        <Star
+          aria-hidden="true"
+          className={`w-5 h-5 transition-colors duration-150 motion-reduce:transition-none ${
+            isFavorite
+              ? 'fill-current text-amber-500 dark:text-amber-400'
+              : 'text-[#a38470] dark:text-[#a8907e]'
+          }`}
+        />
+      </button>
     </article>
   );
 });

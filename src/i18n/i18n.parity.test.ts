@@ -52,6 +52,12 @@ describe('i18n parity', () => {
     }
   });
 
+  it('has 31 unique recipes with unique emojis', () => {
+    expect(recipes).toHaveLength(31);
+    const emojis = recipes.map((recipe) => recipe.emoji);
+    expect(new Set(emojis).size).toBe(recipes.length);
+  });
+
   it('matches src/data/recipes.ts IDs and non-empty fields across all 5 recipe locales', () => {
     const recipeIds = recipes.map((recipe) => recipe.id);
     expect(new Set(recipeIds).size).toBe(recipeIds.length);

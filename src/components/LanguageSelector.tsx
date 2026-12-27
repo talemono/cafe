@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { SupportedLanguage } from '../i18n/i18n';
+import { useTranslation, type SupportedLanguage } from '../i18n/i18n';
 
 const languages: ReadonlyArray<{ code: SupportedLanguage; name: string }> = [
   { code: 'en', name: 'English' },
@@ -78,23 +77,27 @@ const LanguageSelector: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
+      if (event.key === 'Escape') {
         setIsOpen(false);
         triggerRef.current?.focus();
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
@@ -110,20 +113,24 @@ const LanguageSelector: React.FC = () => {
         aria-label={t('language.languageSelector')}
         aria-expanded={isOpen}
         aria-controls="language-selector-list"
-        className="w-[44px] h-[44px] sm:w-auto sm:h-auto sm:px-4 py-2 bg-white text-[#7b4e3d] rounded-full flex items-center justify-center sm:justify-start hover:bg-[#f0e8d9] transition-all duration-300 motion-reduce:transition-none sm:max-w-[130px] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] focus-visible:ring-offset-2"
+        className="min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 bg-white dark:bg-[#2a1f1a] text-[#5a3e36] dark:text-[#f4ece4] border border-[#ddd0c0] dark:border-[#4a372e] rounded-full flex items-center justify-center gap-2 hover:bg-[#f0e8d9] dark:hover:bg-[#362822] touch-manipulation select-none active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none sm:max-w-[140px] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f0e8] dark:focus-visible:ring-offset-[#1c1411]"
       >
-        <span aria-hidden="true" className="sm:hidden text-xl">🌐</span>
         <FlagIcon
           code={currentLang}
-          className="w-6 h-4 rounded-[2px] ring-1 ring-black/10 flex-shrink-0 hidden sm:block"
+          className="w-5 h-3.5 sm:w-6 sm:h-4 rounded-[2px] ring-1 ring-black/15 dark:ring-white/15 shrink-0"
         />
-        <span className="ml-2 truncate hidden sm:inline">{displayLanguage.name}</span>
+        <span className="text-xs font-semibold uppercase sm:hidden">
+          {displayLanguage.code}
+        </span>
+        <span className="text-sm font-medium truncate hidden sm:inline">
+          {displayLanguage.name}
+        </span>
       </button>
 
       {isOpen && (
         <ul
           id="language-selector-list"
-          className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black/5 z-10 py-1 list-none"
+          className="absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white dark:bg-[#2a1f1a] border border-[#e6d9c9] dark:border-[#4a372e] z-50 py-1 list-none"
         >
           {languages.map((language) => (
             <li key={language.code}>
@@ -131,13 +138,13 @@ const LanguageSelector: React.FC = () => {
                 type="button"
                 aria-current={currentLang === language.code ? 'true' : undefined}
                 onClick={() => changeLanguage(language.code)}
-                className={`flex items-center px-4 py-2 text-sm w-full text-left hover:bg-[#f4f0e8] focus-visible:outline-none focus-visible:bg-[#f4f0e8] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] ${
-                  currentLang === language.code ? 'bg-[#f4f0e8] font-medium' : ''
+                className={`flex items-center min-h-[44px] px-4 py-2 text-sm w-full text-left text-[#5a3e36] dark:text-[#f4ece4] hover:bg-[#f4f0e8] dark:hover:bg-[#362822] touch-manipulation transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-[#f4f0e8] dark:focus-visible:bg-[#362822] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] ${
+                  currentLang === language.code ? 'bg-[#f4f0e8] dark:bg-[#362822] font-semibold' : ''
                 }`}
               >
                 <FlagIcon
                   code={language.code}
-                  className="w-6 h-4 rounded-[2px] ring-1 ring-black/10 inline-block mr-2 flex-shrink-0"
+                  className="w-6 h-4 rounded-[2px] ring-1 ring-black/15 dark:ring-white/15 inline-block mr-2.5 shrink-0"
                 />
                 <span>{language.name}</span>
               </button>

@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Grid, List } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Grid, List, Moon, Sun, X } from 'lucide-react';
+import { useTranslation } from './i18n/i18n';
 import RecipeCard from './components/RecipeCard';
 import RecipeFilters from './components/RecipeFilters';
+import { RecipeDetailPanel, RecipeDetailSheet } from './components/RecipeDetail';
 import LanguageSelector from './components/LanguageSelector';
 import Footer from './components/Footer';
 import { recipes } from './data/recipes';
 import type { RecipeId } from './data/recipes';
 import type { AlcoholFilter, RecipeTextKey, TemperatureFilter, ViewMode } from './types/recipe';
-import { filterRecipes } from './utils/recipeFilters';
+import { buildRecipeSearchIndex, filterRecipes } from './utils/recipeFilters';
+import { useFavorites } from './hooks/useFavorites';
+import { useTheme } from './hooks/useTheme';
+import { useWakeLock } from './hooks/useWakeLock';
+import { getInitialRecipeFromUrl, useRecipeUrlSync } from './hooks/useRecipeUrlSync';
+import { useMediaQuery } from './hooks/useMediaQuery';
 
 const getSavedViewMode = (): ViewMode => {
   try {
@@ -29,11 +35,18 @@ const saveViewMode = (mode: ViewMode) => {
 
 function App() {
   const { t, i18n } = useTranslation();
-  const [activeRecipe, setActiveRecipe] = useState<RecipeId | null>(null);
+  const [activeRecipe, setActiveRecipe] = useState<RecipeId | null>(getInitialRecipeFromUrl);
   const [searchQuery, setSearchQuery] = useState('');
   const [temperatureFilter, setTemperatureFilter] = useState<TemperatureFilter>('all');
   const [alcoholFilter, setAlcoholFilter] = useState<AlcoholFilter>('all');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(getSavedViewMode);
+
+  const { favoriteIds, isFavorite, toggleFavorite, favoritesCount } = useFavorites();
+  const { isDark, toggleTheme } = useTheme();
+  const wakeLock = useWakeLock(activeRecipe !== null);
+  const { openRecipe, closeRecipe } = useRecipeUrlSync(activeRecipe, setActiveRecipe);
+  const isDesktop = useMediaQuery('(min-width: 768px)');
 
   useEffect(() => {
     document.documentElement.lang = i18n.resolvedLanguage || 'es';
@@ -44,11 +57,21 @@ function App() {
     const newMode = viewMode === 'grid' ? 'list' : 'grid';
     setViewMode(newMode);
     saveViewMode(newMode);
-    setActiveRecipe(null);
   };
 
-  const toggleRecipe = useCallback((recipeId: RecipeId) => {
-    setActiveRecipe((currentRecipe) => currentRecipe === recipeId ? null : recipeId);
+  const handleSelectRecipe = useCallback((recipeId: RecipeId) => {
+    if (activeRecipe === recipeId) {
+      closeRecipe();
+    } else {
+      openRecipe(recipeId);
+    }
+  }, [activeRecipe, closeRecipe, openRecipe]);
+
+  const handleClearAllFilters = useCallback(() => {
+    setSearchQuery('');
+    setTemperatureFilter('all');
+    setAlcoholFilter('all');
+    setFavoritesOnly(false);
   }, []);
 
   const currentLanguage = i18n.resolvedLanguage || i18n.language || 'es';
@@ -57,35 +80,122 @@ function App() {
     const translatedText = i18n.t(`${recipeId}.${key}`, {
       ns: 'recipes',
       lng: currentLanguage,
-      returnObjects: false,
       defaultValue: '',
     });
 
     return typeof translatedText === 'string' ? translatedText : '';
   }, [i18n, currentLanguage]);
 
+  const searchIndex = useMemo(() => (
+    buildRecipeSearchIndex(recipes, currentLanguage, getRecipeText)
+  ), [currentLanguage, getRecipeText]);
+
   const filteredRecipes = useMemo(() => (
     filterRecipes(recipes, {
       searchQuery,
       temperatureFilter,
       alcoholFilter,
+      favoritesOnly,
+      favoriteIds,
       locale: currentLanguage,
       getRecipeText,
+      searchIndex,
     })
-  ), [alcoholFilter, currentLanguage, getRecipeText, searchQuery, temperatureFilter]);
+  ), [
+    alcoholFilter,
+    currentLanguage,
+    favoriteIds,
+    favoritesOnly,
+    getRecipeText,
+    searchIndex,
+    searchQuery,
+    temperatureFilter,
+  ]);
+
+  const selectedRecipe = useMemo(() => (
+    activeRecipe ? recipes.find((recipe) => recipe.id === activeRecipe) ?? null : null
+  ), [activeRecipe]);
+
+  const themeButtonLabel = isDark ? t('theme.switchToLight') : t('theme.switchToDark');
+
+  const recipeGridClass = viewMode === 'list'
+    ? 'grid grid-cols-1 gap-2.5'
+    : isDesktop
+      ? 'grid grid-cols-2 xl:grid-cols-3 gap-3 w-full'
+      : 'grid grid-cols-2 xs:grid-cols-3 gap-2.5 w-full';
+
+  const catalogContent = (
+    <div className="min-w-0">
+      {filteredRecipes.length > 0 && (
+        <div className={recipeGridClass}>
+          {filteredRecipes.map((recipe) => (
+            <RecipeCard
+              key={recipe.id}
+              recipe={recipe}
+              isActive={activeRecipe === recipe.id}
+              isFavorite={isFavorite(recipe.id)}
+              viewMode={viewMode}
+              onSelect={handleSelectRecipe}
+              onToggleFavorite={toggleFavorite}
+              getRecipeText={getRecipeText}
+              t={t}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className={filteredRecipes.length === 0 ? 'py-12 flex flex-col items-center gap-4 text-center' : 'sr-only'}>
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className={filteredRecipes.length === 0 ? 'text-[#7b4e3d] dark:text-[#d6c5b8] font-medium' : 'sr-only'}
+        >
+          {filteredRecipes.length === 0 ? t('search.noResults') : ''}
+        </p>
+
+        {filteredRecipes.length === 0 && (
+          <button
+            type="button"
+            onClick={handleClearAllFilters}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-[#7b4e3d] dark:bg-[#d49a6a] text-white dark:text-[#1c1411] text-sm font-medium hover:bg-[#5a3e36] dark:hover:bg-[#b07a4f] touch-manipulation active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f0e8] dark:focus-visible:ring-offset-[#1c1411]"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+            <span>{t('filters.clear')}</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-[#f4f0e8] p-4 sm:p-6">
+    <div className="min-h-screen bg-[#f4f0e8] dark:bg-[#1c1411] text-[#5a3e36] dark:text-[#f4ece4] px-4 pt-4 sm:px-6 sm:pt-6 transition-colors duration-200 motion-reduce:transition-none">
       <div className="max-w-7xl mx-auto">
-        <header className="flex flex-wrap justify-between items-center gap-3 mb-8">
-          <h1 className="text-2xl sm:text-4xl font-bold text-[#5a3e36]">
+        <header className="flex flex-wrap justify-between items-center gap-3 mb-3 sm:mb-5">
+          <h1 className="text-xl sm:text-3xl lg:text-4xl font-bold text-[#5a3e36] dark:text-[#f4ece4]">
             <span aria-hidden="true">☕</span> {t('title')}
           </h1>
-          <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={themeButtonLabel}
+              title={themeButtonLabel}
+              aria-pressed={isDark}
+              className="min-w-[44px] min-h-[44px] bg-white dark:bg-[#2a1f1a] text-[#5a3e36] dark:text-[#d49a6a] border border-[#ddd0c0] dark:border-[#4a372e] rounded-full flex items-center justify-center hover:bg-[#f0e8d9] dark:hover:bg-[#362822] touch-manipulation select-none active:scale-[0.95] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f0e8] dark:focus-visible:ring-offset-[#1c1411]"
+            >
+              {isDark ? (
+                <Sun className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Moon className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={toggleViewMode}
-              className="px-3 py-2 bg-[#7b4e3d] text-white rounded-md flex items-center transition-all duration-300 motion-reduce:transition-none hover:bg-[#5a3e36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5a3e36] focus-visible:ring-offset-2"
+              className="min-w-[44px] min-h-[44px] bg-[#7b4e3d] dark:bg-[#d49a6a] text-white dark:text-[#1c1411] rounded-full flex items-center justify-center hover:bg-[#5a3e36] dark:hover:bg-[#b07a4f] touch-manipulation select-none active:scale-[0.95] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7b4e3d] dark:focus-visible:ring-[#d49a6a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f0e8] dark:focus-visible:ring-offset-[#1c1411]"
               aria-label={viewMode === 'list' ? t('viewMode.grid') : t('viewMode.list')}
               title={viewMode === 'list' ? t('viewMode.grid') : t('viewMode.list')}
             >
@@ -95,6 +205,7 @@ function App() {
                 <List className="w-5 h-5" aria-hidden="true" />
               )}
             </button>
+
             <LanguageSelector />
           </div>
         </header>
@@ -104,40 +215,46 @@ function App() {
             searchQuery={searchQuery}
             temperatureFilter={temperatureFilter}
             alcoholFilter={alcoholFilter}
+            favoritesOnly={favoritesOnly}
+            favoritesCount={favoritesCount}
+            resultsCount={filteredRecipes.length}
             onSearchChange={setSearchQuery}
             onTemperatureChange={setTemperatureFilter}
             onAlcoholChange={setAlcoholFilter}
+            onToggleFavoritesOnly={() => setFavoritesOnly((prev) => !prev)}
+            onClearAll={handleClearAllFilters}
             t={t}
           />
 
-          {filteredRecipes.length > 0 && (
-            <div className={`transition-all duration-500 motion-reduce:transition-none transform ${
-              viewMode === 'list'
-                ? 'grid grid-cols-1 gap-6'
-                : 'grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 w-full auto-rows-min'
-            }`}>
-              {filteredRecipes.map((recipe) => (
-                <RecipeCard
-                  key={recipe.id}
-                  recipe={recipe}
-                  isActive={activeRecipe === recipe.id}
-                  viewMode={viewMode}
-                  onToggle={toggleRecipe}
+          {isDesktop ? (
+            <div className="grid md:grid-cols-[minmax(0,1fr)_360px] lg:grid-cols-[minmax(0,1fr)_400px] gap-6 items-start">
+              {catalogContent}
+              <RecipeDetailPanel
+                recipe={selectedRecipe}
+                isFavorite={selectedRecipe ? isFavorite(selectedRecipe.id) : false}
+                wakeLock={wakeLock}
+                onToggleFavorite={toggleFavorite}
+                onClose={closeRecipe}
+                getRecipeText={getRecipeText}
+                t={t}
+              />
+            </div>
+          ) : (
+            <>
+              {catalogContent}
+              {selectedRecipe && (
+                <RecipeDetailSheet
+                  recipe={selectedRecipe}
+                  isFavorite={isFavorite(selectedRecipe.id)}
+                  wakeLock={wakeLock}
+                  onToggleFavorite={toggleFavorite}
+                  onClose={closeRecipe}
                   getRecipeText={getRecipeText}
                   t={t}
                 />
-              ))}
-            </div>
+              )}
+            </>
           )}
-
-          <p
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            className={filteredRecipes.length === 0 ? 'py-12 text-center text-[#7b4e3d]' : 'sr-only'}
-          >
-            {filteredRecipes.length === 0 ? t('search.noResults') : ''}
-          </p>
         </main>
       </div>
       <Footer />
